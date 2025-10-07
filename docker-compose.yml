@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  dev-tools:
+    build: ./dev-tools
+    container_name: dev-tools-container
+    ports:
+      - "8080:8080"  # code-server
+      - "11434:11434"  # ollama
+    volumes:
+      - ./projects:/home/developer/projects
+      - /var/run/docker.sock:/var/run/docker.sock  # For docker operations
+    environment:
+      - HOME=/home/developer
+    networks:
+      - infra-net
+    restart: unless-stopped
+
+  monitoring:
+    build: ./monitoring
+    container_name: monitoring-container
+    ports:
+      - "3000:3000"  # grafana
+      - "9090:9090"  # prometheus
+      - "3100:3100"  # loki
+      - "9080:9080"  # promtail
+      - "15672:15672"  # rabbitmq management
+      - "9200:9200"  # opensearch
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./monitoring-data:/var/lib/grafana
+      - ./prometheus-data:/var/lib/prometheus
+      - ./loki-data:/tmp/loki
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - PROMETHEUS_CONFIG_FILE=/etc/prometheus/prometheus.yml
+    networks:
+      - infra-net
+    restart: unless-stopped
+
+  automation:
+    build: ./automation
+    container_name: automation-container
+    ports:
+      - "5678:5678"  # n8n
+      - "3001:3000"  # flowise
+      - "2003:2003"  # graphite carbon line receiver
+      - "2004:2004"  # graphite carbon pickle receiver
+    volumes:
+      - ./workflows:/home/automator/workflows
+      - ./automations:/home/automator/automations
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=admin
+      - FLOWISE_USERNAME=admin
+      - FLOWISE_PASSWORD=admin
+    networks:
+      - infra-net
+    restart: unless-stopped
+
+  # Optional: Add a reverse proxy for easier access
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-reverse-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/conf.d:/etc/nginx/conf.d
+    depends_on:
+      - dev-tools
+      - monitoring
+      - automation
+    networks:
+      - infra-net
+    restart: unless-stopped
+
+networks:
+  infra-net:
+    driver: bridge
+
+volumes:
+  monitoring-data:
+  prometheus-data:
+  loki-data:
+  workflows:
+  automations:
+  projects:

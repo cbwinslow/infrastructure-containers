@@ -1,0 +1,69 @@
+# Logs
+*.log
+*.out
+
+# Environment specific
+.env
+.env.local
+.env.production
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# IDE specific
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# Documentation files (if building container)
+docs/
+*.md
+*.txt
+
+# Backup files
+*~
+#*#
+*.bak
+*.backup
+
+# Local development
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.gcov
+*.lcov
+*.info
+
+# Distribution directory
+dist/
+build/
+*.dmg
+*.tar.gz
+
+# Docker related but not needed inside container
+docker-compose.yml
+docker-compose.*.yml
