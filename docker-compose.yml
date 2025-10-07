@@ -1,6 +1,7 @@
 version: '3.8'
 
 services:
+  # Development Tools Container
   dev-tools:
     build: ./dev-tools
     container_name: dev-tools-container
@@ -9,13 +10,14 @@ services:
       - "11434:11434"  # ollama
     volumes:
       - ./projects:/home/developer/projects
-      - /var/run/docker.sock:/var/run/docker.sock  # For docker operations
+      - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - HOME=/home/developer
     networks:
       - infra-net
     restart: unless-stopped
 
+  # Monitoring Stack Container
   monitoring:
     build: ./monitoring
     container_name: monitoring-container
@@ -38,6 +40,7 @@ services:
       - infra-net
     restart: unless-stopped
 
+  # Automation Container
   automation:
     build: ./automation
     container_name: automation-container
@@ -59,7 +62,94 @@ services:
       - infra-net
     restart: unless-stopped
 
-  # Optional: Add a reverse proxy for easier access
+  # AI Agents Container
+  ai-agents:
+    build: ./ai-agents
+    container_name: ai-agents-container
+    ports:
+      - "8000:8000"  # Streamlit dashboards
+      - "8501:8501"  # Streamlit default
+      - "7860:7860"  # Gradio default
+    volumes:
+      - ./ai-workspace:/home/aiagent/ai-workspace
+      - ./models:/home/aiagent/models
+      - ./data:/home/aiagent/data
+    environment:
+      - PYTHONPATH=/home/aiagent/ai-tools
+      # - OPENAI_API_KEY=your_key_here
+      # - ANTHROPIC_API_KEY=your_key_here
+    networks:
+      - infra-net
+    restart: unless-stopped
+
+  # Docker Tools Container
+  docker-tools:
+    build: ./docker-tools
+    container_name: docker-tools-container
+    ports:
+      - "8081:8080"  # For any web interfaces
+      - "9000:9000"  # For additional services
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock  # For Docker operations
+      - ./docker-projects:/home/dockertool/projects
+      - ./dockerfiles:/home/dockertool/dockerfiles
+    networks:
+      - infra-net
+    restart: unless-stopped
+
+  # Coding Agents Container
+  coding-agents:
+    build: ./coding-agents
+    container_name: coding-agents-container
+    ports:
+      - "8082:8080"  # code-server
+    volumes:
+      - ./coding-projects:/home/coder/projects
+      - /var/run/docker.sock:/var/run/docker.sock  # For Docker operations if needed
+    environment:
+      # - OPENAI_API_KEY=your_key_here
+      # - ANTHROPIC_API_KEY=your_key_here
+    networks:
+      - infra-net
+    restart: unless-stopped
+
+  # Dashboard Tools Container
+  dashboard-tools:
+    build: ./dashboard-tools
+    container_name: dashboard-tools-container
+    ports:
+      - "8501:8501"  # Streamlit
+      - "8050:8050"  # Dash
+      - "5000:5000"  # Flask
+      - "7860:7860"  # Gradio
+    volumes:
+      - ./dashboards:/home/dashboard/dashboards
+      - ./dashboard-data:/home/dashboard/data-sources
+    environment:
+      - STREAMLIT_SERVER_ENABLE_CORS=false
+      - STREAMLIT_SERVER_HEADLESS=true
+    networks:
+      - infra-net
+    restart: unless-stopped
+
+  # Llama Stack Container
+  llama-stack:
+    build: ./llama-stack/server
+    container_name: llama-stack-container
+    ports:
+      - "5000:5000"  # Llama Stack API
+    volumes:
+      - ./llama-models:/home/llama/models
+      - ./llama-data:/home/llama/data
+    environment:
+      - LLAMA_STACK_TEMPLATE=meta-reference
+      - INFERENCE_MODEL=meta-llama/Llama-3.2-3B-Instruct
+      # - HF_TOKEN=your_huggingface_token
+    networks:
+      - infra-net
+    restart: unless-stopped
+
+  # Reverse Proxy for easier access (optional)
   nginx:
     image: nginx:alpine
     container_name: nginx-reverse-proxy
@@ -73,6 +163,11 @@ services:
       - dev-tools
       - monitoring
       - automation
+      - ai-agents
+      - docker-tools
+      - coding-agents
+      - dashboard-tools
+      - llama-stack
     networks:
       - infra-net
     restart: unless-stopped
@@ -88,3 +183,13 @@ volumes:
   workflows:
   automations:
   projects:
+  ai-workspace:
+  models:
+  data:
+  docker-projects:
+  dockerfiles:
+  coding-projects:
+  dashboards:
+  dashboard-data:
+  llama-models:
+  llama-data:

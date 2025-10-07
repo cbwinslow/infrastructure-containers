@@ -1,0 +1,367 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Docker Tools Container Configuration",
+  "description": "Configuration schema for the Docker tools container",
+  "properties": {
+    "container": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "docker-tools-container",
+          "description": "Name of the container"
+        },
+        "image": {
+          "type": "string",
+          "default": "docker-tools:latest",
+          "description": "Container image name"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d+:\\d+$"
+          },
+          "default": ["8081:8080", "9000:9000"],
+          "description": "Port mappings in format [host:container]"
+        },
+        "resources": {
+          "type": "object",
+          "properties": {
+            "memory": {
+              "type": "string",
+              "pattern": "^\\d+[MG]$",
+              "default": "1G",
+              "description": "Memory limit (e.g., 2G, 512M)"
+            },
+            "cpu": {
+              "type": "string",
+              "default": "0.5",
+              "description": "CPU limit (e.g., 0.5, 2.0)"
+            }
+          }
+        }
+      },
+      "required": ["name", "image"]
+    },
+    "docker_integration": {
+      "type": "object",
+      "properties": {
+        "docker_socket": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Docker socket mount"
+            },
+            "path": {
+              "type": "string",
+              "default": "/var/run/docker.sock",
+              "description": "Path to Docker socket"
+            }
+          }
+        },
+        "docker_host": {
+          "type": "string",
+          "default": "unix:///var/run/docker.sock",
+          "description": "Docker host URL"
+        },
+        "registry_auth": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable registry authentication"
+            },
+            "registry": {
+              "type": "string",
+              "default": "https://index.docker.io/v1/",
+              "format": "uri",
+              "description": "Docker registry URL"
+            },
+            "username": {
+              "type": "string",
+              "description": "Registry username"
+            },
+            "password": {
+              "type": "string",
+              "description": "Registry password"
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "properties": {
+        "docker_cli": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Docker CLI"
+            },
+            "version": {
+              "type": "string",
+              "default": "latest",
+              "description": "Docker CLI version"
+            }
+          }
+        },
+        "docker_compose": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Docker Compose"
+            },
+            "version": {
+              "type": "string",
+              "default": "v2",
+              "description": "Docker Compose version"
+            }
+          }
+        },
+        "buildx": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Docker Buildx"
+            }
+          }
+        },
+        "security_scanners": {
+          "type": "object",
+          "properties": {
+            "trivy": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable Trivy scanner"
+                }
+              }
+            },
+            "hadolint": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable Hadolint linter"
+                }
+              }
+            },
+            "dive": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable Dive analyzer"
+                }
+              }
+            },
+            "docker_slim": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable DockerSlim"
+                }
+              }
+            }
+          }
+        },
+        "container_alternatives": {
+          "type": "object",
+          "properties": {
+            "podman": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable Podman"
+                }
+              }
+            },
+            "containerd": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable Containerd"
+                }
+              }
+            }
+          }
+        },
+        "orchestration": {
+          "type": "object",
+          "properties": {
+            "kubectl": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable kubectl"
+                }
+              }
+            },
+            "helm": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable Helm"
+                }
+              }
+            },
+            "kind": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable Kind"
+                }
+              }
+            },
+            "minikube": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Enable Minikube"
+                }
+              }
+            }
+          }
+        },
+        "image_tools": {
+          "type": "object",
+          "properties": {
+            "crane": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable Crane"
+                }
+              }
+            },
+            "skopeo": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable Skopeo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "/var/run/docker.sock:/var/run/docker.sock",
+        "./docker-projects:/home/dockertool/projects",
+        "./dockerfiles:/home/dockertool/dockerfiles"
+      ],
+      "description": "Volume mounts in format [host_path:container_path]"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {
+        "DOCKER_BUILDKIT": "1",
+        "COMPOSE_DOCKER_CLI_BUILD": "1",
+        "DOCKER_CONTENT_TRUST": "0"
+      },
+      "description": "Environment variables for the container"
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "build_options": {
+          "type": "object",
+          "properties": {
+            "enable_buildkit": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable BuildKit for builds"
+            },
+            "enable_cache": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable build caching"
+            },
+            "cache_max_size": {
+              "type": "string",
+              "default": "10GB",
+              "description": "Maximum cache size (e.g., 10GB, 500MB)"
+            }
+          }
+        },
+        "security_options": {
+          "type": "object",
+          "properties": {
+            "enable_content_trust": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable Docker Content Trust"
+            },
+            "default_security_scan": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable security scanning by default"
+            }
+          }
+        },
+        "multi_arch": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable multi-architecture builds"
+            },
+            "platforms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["linux/amd64", "linux/arm64", "linux/arm/v7", "linux/arm/v6"]
+              },
+              "default": ["linux/amd64", "linux/arm64"],
+              "description": "Supported platforms for multi-arch builds"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["container", "docker_integration", "tools"]
+}

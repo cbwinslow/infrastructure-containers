@@ -1,0 +1,98 @@
+# Docker Tools Container Configuration Template
+# Use this template to configure your Docker tools container
+
+container:
+  name: "docker-tools-container"
+  image: "docker-tools:latest"
+  ports:
+    - "8081:8080"  # For any web interfaces
+    - "9000:9000"  # For additional services
+  resources:
+    memory: "1G"
+    cpu: "0.5"
+
+docker_integration:
+  docker_socket:
+    enabled: true
+    path: "/var/run/docker.sock"
+  docker_host: "unix:///var/run/docker.sock"
+  registry_auth:
+    enabled: false
+    # registry: "https://index.docker.io/v1/"
+    # username: "your_username"
+    # password: "your_password"
+
+tools:
+  docker_cli:
+    enabled: true
+    version: "latest"
+  
+  docker_compose:
+    enabled: true
+    version: "v2"
+  
+  buildx:
+    enabled: true
+  
+  security_scanners:
+    trivy:
+      enabled: true
+    hadolint:
+      enabled: true
+    dive:
+      enabled: true
+    docker_slim:
+      enabled: true
+  
+  container_alternatives:
+    podman:
+      enabled: true
+    containerd:
+      enabled: true
+  
+  orchestration:
+    kubectl:
+      enabled: true
+    helm:
+      enabled: true
+    kind:
+      enabled: true
+    minikube:
+      enabled: false
+  
+  image_tools:
+    crane:
+      enabled: true
+    skopeo:
+      enabled: true
+
+volumes:
+  - "/var/run/docker.sock:/var/run/docker.sock"
+  - "./docker-projects:/home/dockertool/projects"
+  - "./dockerfiles:/home/dockertool/dockerfiles"
+
+environment:
+  DOCKER_BUILDKIT: "1"
+  COMPOSE_DOCKER_CLI_BUILD: "1"
+  DOCKER_CONTENT_TRUST: "0"
+
+features:
+  build_options:
+    enable_buildkit: true
+    enable_cache: true
+    cache_max_size: "10GB"
+  
+  security_options:
+    enable_content_trust: false
+    default_security_scan: true
+  
+  multi_arch:
+    enabled: true
+    platforms:
+      - "linux/amd64"
+      - "linux/arm64"
+
+# To use this configuration:
+# 1. Save as docker-tools-config.yaml
+# 2. Customize registry settings if needed
+# 3. Use with your container management system

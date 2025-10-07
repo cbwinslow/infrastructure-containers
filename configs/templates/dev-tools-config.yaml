@@ -1,0 +1,65 @@
+# Dev Tools Container Configuration Template
+# Use this template to configure your dev-tools container
+
+container:
+  name: "dev-tools-container"
+  image: "dev-tools:latest"
+  ports:
+    - "8080:8080"  # code-server
+    - "11434:11434"  # ollama
+  resources:
+    memory: "2G"
+    cpu: "0.5"
+
+services:
+  code_server:
+    enabled: true
+    port: 8080
+    config:
+      auth: "none"
+      # Set password if auth is "password"
+      # password: "your_password_here"
+  
+  ollama:
+    enabled: true
+    port: 11434
+    models:
+      - "llama2"
+      - "mistral"
+      - "gemma"
+  
+  localai:
+    enabled: false
+    port: 8082
+
+volumes:
+  - "./projects:/home/developer/projects"
+  - "/var/run/docker.sock:/var/run/docker.sock"  # For Docker operations
+
+environment:
+  HOME: "/home/developer"
+  PATH: "/home/developer/.local/bin:$PATH"
+  # OLLAMA_KEEP_ALIVE: "24h"  # Keep models loaded
+
+features:
+  development:
+    languages:
+      - "python"
+      - "nodejs"
+      - "go"
+      - "typescript"
+    tools:
+      - "git"
+      - "docker"
+      - "kubectl"
+  
+  ai_tools:
+    frameworks:
+      - "ollama"
+      - "localai"
+      - "openai"
+
+# To use this configuration:
+# 1. Save as dev-tools-config.yaml
+# 2. Customize values as needed
+# 3. Use with your container management system

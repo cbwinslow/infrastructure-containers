@@ -1,0 +1,312 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Automation Container Configuration",
+  "description": "Configuration schema for the automation stack container",
+  "properties": {
+    "container": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "automation-container",
+          "description": "Name of the container"
+        },
+        "image": {
+          "type": "string",
+          "default": "automation:latest",
+          "description": "Container image name"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d+:\\d+$"
+          },
+          "default": ["5678:5678", "3000:3000", "2003:2003", "2004:2004"],
+          "description": "Port mappings in format [host:container]"
+        },
+        "resources": {
+          "type": "object",
+          "properties": {
+            "memory": {
+              "type": "string",
+              "pattern": "^\\d+[MG]$",
+              "default": "1G",
+              "description": "Memory limit (e.g., 2G, 512M)"
+            },
+            "cpu": {
+              "type": "string",
+              "default": "0.5",
+              "description": "CPU limit (e.g., 0.5, 2.0)"
+            }
+          }
+        }
+      },
+      "required": ["name", "image"]
+    },
+    "services": {
+      "type": "object",
+      "properties": {
+        "n8n": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable n8n service"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 5678,
+              "description": "Port for n8n web interface"
+            },
+            "auth": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable basic authentication"
+                },
+                "user": {
+                  "type": "string",
+                  "default": "admin",
+                  "description": "Admin username"
+                },
+                "password": {
+                  "type": "string",
+                  "default": "admin",
+                  "description": "Admin password"
+                }
+              }
+            },
+            "database": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["sqlite", "postgres", "mysql"],
+                  "default": "sqlite",
+                  "description": "Database type for workflows"
+                },
+                "host": {
+                  "type": "string",
+                  "default": "100.90.23.59",
+                  "description": "Database host"
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535,
+                  "default": 5432,
+                  "description": "Database port"
+                },
+                "name": {
+                  "type": "string",
+                  "default": "n8n",
+                  "description": "Database name"
+                },
+                "user": {
+                  "type": "string",
+                  "default": "n8n",
+                  "description": "Database user"
+                },
+                "password": {
+                  "type": "string",
+                  "default": "n8n123",
+                  "description": "Database password"
+                }
+              }
+            },
+            "webhook": {
+              "type": "object",
+              "properties": {
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535,
+                  "default": 5678,
+                  "description": "Webhook port"
+                },
+                "path": {
+                  "type": "string",
+                  "default": "/webhook",
+                  "description": "Webhook path"
+                }
+              }
+            }
+          }
+        },
+        "flowise": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Flowise service"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 3000,
+              "description": "Port for Flowise web interface"
+            },
+            "auth": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable authentication"
+                },
+                "user": {
+                  "type": "string",
+                  "default": "admin",
+                  "description": "Admin username"
+                },
+                "password": {
+                  "type": "string",
+                  "default": "admin",
+                  "description": "Admin password"
+                }
+              }
+            }
+          }
+        },
+        "graphite": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Graphite service"
+            },
+            "carbon": {
+              "type": "object",
+              "properties": {
+                "line_port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535,
+                  "default": 2003,
+                  "description": "Carbon line receiver port"
+                },
+                "pickle_port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535,
+                  "default": 2004,
+                  "description": "Carbon pickle receiver port"
+                },
+                "cache_query_port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535,
+                  "default": 7002,
+                  "description": "Carbon cache query port"
+                }
+              }
+            },
+            "web_port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 8080,
+              "description": "Graphite web interface port"
+            }
+          }
+        },
+        "dify": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Dify service"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 5001,
+              "description": "Port for Dify web interface"
+            }
+          }
+        }
+      }
+    },
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "./workflows:/home/automator/workflows",
+        "./automations:/home/automator/automations",
+        "./n8n-data:/home/automator/.n8n"
+      ],
+      "description": "Volume mounts in format [host_path:container_path]"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {
+        "N8N_BASIC_AUTH_ACTIVE": "true",
+        "N8N_BASIC_AUTH_USER": "admin",
+        "N8N_BASIC_AUTH_PASSWORD": "admin",
+        "FLOWISE_USERNAME": "admin",
+        "FLOWISE_PASSWORD": "admin"
+      },
+      "description": "Environment variables for the container"
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "workflow_automation": {
+          "type": "object",
+          "properties": {
+            "triggers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["webhook", "schedule", "api", "email", "file", "database"]
+              },
+              "default": ["webhook", "schedule"],
+              "description": "Available trigger types"
+            },
+            "connectors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["http", "database", "email", "file", "api", "messaging"]
+              },
+              "default": ["http", "database", "email"],
+              "description": "Available connector types"
+            }
+          }
+        },
+        "ai_integration": {
+          "type": "object",
+          "properties": {
+            "providers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["openai", "anthropic", "ollama", "localai", "huggingface"]
+              },
+              "default": ["openai", "ollama"],
+              "description": "Available AI providers"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["container", "services"]
+}

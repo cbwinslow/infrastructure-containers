@@ -1,0 +1,390 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Dashboard Tools Container Configuration",
+  "description": "Configuration schema for the dashboard tools container",
+  "properties": {
+    "container": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "dashboard-tools-container",
+          "description": "Name of the container"
+        },
+        "image": {
+          "type": "string",
+          "default": "dashboard-tools:latest",
+          "description": "Container image name"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d+:\\d+$"
+          },
+          "default": ["8501:8501", "8050:8050", "5000:5000", "7860:7860"],
+          "description": "Port mappings in format [host:container]"
+        },
+        "resources": {
+          "type": "object",
+          "properties": {
+            "memory": {
+              "type": "string",
+              "pattern": "^\\d+[MG]$",
+              "default": "2G",
+              "description": "Memory limit (e.g., 2G, 512M)"
+            },
+            "cpu": {
+              "type": "string",
+              "default": "1.0",
+              "description": "CPU limit (e.g., 0.5, 2.0)"
+            }
+          }
+        }
+      },
+      "required": ["name", "image"]
+    },
+    "dashboard_frameworks": {
+      "type": "object",
+      "properties": {
+        "streamlit": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Streamlit framework"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 8501,
+              "description": "Port for Streamlit app"
+            },
+            "config": {
+              "type": "object",
+              "properties": {
+                "server_port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535,
+                  "default": 8501,
+                  "description": "Streamlit server port"
+                },
+                "server_headless": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Run in headless mode"
+                },
+                "server_enable_cors": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Enable CORS"
+                }
+              }
+            }
+          }
+        },
+        "dash": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Dash framework"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 8050,
+              "description": "Port for Dash app"
+            }
+          }
+        },
+        "flask": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Flask framework"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 5000,
+              "description": "Port for Flask app"
+            }
+          }
+        },
+        "gradio": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Gradio framework"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 7860,
+              "description": "Port for Gradio app"
+            }
+          }
+        },
+        "apache_superset": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable Apache Superset"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 8088,
+              "description": "Port for Superset"
+            }
+          }
+        }
+      }
+    },
+    "visualization_libraries": {
+      "type": "object",
+      "properties": {
+        "plotly": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Plotly visualization"
+            }
+          }
+        },
+        "matplotlib": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Matplotlib visualization"
+            }
+          }
+        },
+        "seaborn": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Seaborn visualization"
+            }
+          }
+        },
+        "bokeh": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Bokeh visualization"
+            }
+          }
+        },
+        "geospatial": {
+          "type": "object",
+          "properties": {
+            "folium": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable Folium for maps"
+                }
+              }
+            },
+            "geopandas": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable GeoPandas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "data_sources": {
+      "type": "object",
+      "properties": {
+        "databases": {
+          "type": "object",
+          "properties": {
+            "postgresql": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable PostgreSQL connection"
+                },
+                "host": {
+                  "type": "string",
+                  "default": "100.90.23.59",
+                  "description": "PostgreSQL host"
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535,
+                  "default": 5432,
+                  "description": "PostgreSQL port"
+                },
+                "user": {
+                  "type": "string",
+                  "default": "postgres",
+                  "description": "PostgreSQL user"
+                },
+                "password": {
+                  "type": "string",
+                  "default": "",
+                  "description": "PostgreSQL password"
+                }
+              }
+            },
+            "mysql": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Enable MySQL connection"
+                },
+                "host": {
+                  "type": "string",
+                  "default": "localhost",
+                  "description": "MySQL host"
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535,
+                  "default": 3306,
+                  "description": "MySQL port"
+                }
+              }
+            }
+          }
+        },
+        "file_formats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["csv", "json", "excel", "parquet", "sql", "api"]
+          },
+          "default": ["csv", "json", "excel"],
+          "description": "Supported file formats"
+        }
+      }
+    },
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "./dashboards:/home/dashboard/dashboards",
+        "./dashboard-data:/home/dashboard/data-sources",
+        "./templates:/home/dashboard/templates"
+      ],
+      "description": "Volume mounts in format [host_path:container_path]"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {
+        "STREAMLIT_SERVER_ENABLE_CORS": "false",
+        "STREAMLIT_SERVER_HEADLESS": "true",
+        "DASHBOARD_THEME": "dark"
+      },
+      "description": "Environment variables for the container"
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "development": {
+          "type": "object",
+          "properties": {
+            "enable_hot_reload": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable hot reload for development"
+            },
+            "default_template": {
+              "type": "string",
+              "enum": ["streamlit", "dash", "flask", "gradio"],
+              "default": "streamlit",
+              "description": "Default dashboard template"
+            }
+          }
+        },
+        "performance": {
+          "type": "object",
+          "properties": {
+            "enable_caching": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable data caching"
+            },
+            "cache_ttl_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400,
+              "default": 300,
+              "description": "Cache time-to-live in seconds"
+            },
+            "max_data_rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000,
+              "default": 1000000,
+              "description": "Maximum rows for data processing"
+            }
+          }
+        },
+        "security": {
+          "type": "object",
+          "properties": {
+            "enable_auth": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable authentication"
+            },
+            "auth_provider": {
+              "type": "string",
+              "enum": ["basic", "oauth", "none"],
+              "default": "none",
+              "description": "Authentication provider"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["container", "dashboard_frameworks"]
+}

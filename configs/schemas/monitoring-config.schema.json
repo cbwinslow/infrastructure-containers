@@ -1,0 +1,310 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Monitoring Container Configuration",
+  "description": "Configuration schema for the monitoring stack container",
+  "properties": {
+    "container": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "monitoring-container",
+          "description": "Name of the container"
+        },
+        "image": {
+          "type": "string",
+          "default": "monitoring:latest",
+          "description": "Container image name"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d+:\\d+$"
+          },
+          "default": ["3000:3000", "9090:9090", "3100:3100", "15672:15672"],
+          "description": "Port mappings in format [host:container]"
+        },
+        "resources": {
+          "type": "object",
+          "properties": {
+            "memory": {
+              "type": "string",
+              "pattern": "^\\d+[MG]$",
+              "default": "2G",
+              "description": "Memory limit (e.g., 2G, 512M)"
+            },
+            "cpu": {
+              "type": "string",
+              "default": "0.5",
+              "description": "CPU limit (e.g., 0.5, 2.0)"
+            }
+          }
+        }
+      },
+      "required": ["name", "image"]
+    },
+    "services": {
+      "type": "object",
+      "properties": {
+        "grafana": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Grafana service"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 3000,
+              "description": "Port for Grafana web interface"
+            },
+            "admin": {
+              "type": "object",
+              "properties": {
+                "user": {
+                  "type": "string",
+                  "default": "admin",
+                  "description": "Admin username"
+                },
+                "password": {
+                  "type": "string",
+                  "default": "admin",
+                  "description": "Admin password"
+                }
+              }
+            },
+            "database": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["sqlite", "postgres", "mysql"],
+                  "default": "sqlite",
+                  "description": "Database type"
+                },
+                "host": {
+                  "type": "string",
+                  "default": "100.90.23.59",
+                  "description": "Database host"
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535,
+                  "default": 5432,
+                  "description": "Database port"
+                },
+                "name": {
+                  "type": "string",
+                  "default": "grafana",
+                  "description": "Database name"
+                },
+                "user": {
+                  "type": "string",
+                  "default": "grafana",
+                  "description": "Database user"
+                },
+                "password": {
+                  "type": "string",
+                  "default": "grafana123",
+                  "description": "Database password"
+                }
+              }
+            }
+          }
+        },
+        "prometheus": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Prometheus service"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 9090,
+              "description": "Port for Prometheus web interface"
+            },
+            "config_file": {
+              "type": "string",
+              "default": "/etc/prometheus/prometheus.yml",
+              "description": "Path to Prometheus configuration file"
+            },
+            "storage": {
+              "type": "object",
+              "properties": {
+                "retention": {
+                  "type": "string",
+                  "default": "15d",
+                  "description": "Data retention period (e.g., 15d, 30d)"
+                },
+                "remote_write": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Remote write endpoints"
+                }
+              }
+            }
+          }
+        },
+        "loki": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Loki service"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 3100,
+              "description": "Port for Loki API"
+            },
+            "config_file": {
+              "type": "string",
+              "default": "/etc/loki/loki-config.yaml",
+              "description": "Path to Loki configuration file"
+            }
+          }
+        },
+        "promtail": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Promtail service"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 9080,
+              "description": "Port for Promtail status"
+            },
+            "config_file": {
+              "type": "string",
+              "default": "/etc/promtail/promtail-config.yaml",
+              "description": "Path to Promtail configuration file"
+            }
+          }
+        },
+        "netdata": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Netdata service"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 19999,
+              "description": "Port for Netdata web interface"
+            }
+          }
+        },
+        "rabbitmq": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable RabbitMQ service"
+            },
+            "management_port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 15672,
+              "description": "Port for RabbitMQ management interface"
+            },
+            "amqp_port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 5672,
+              "description": "Port for RabbitMQ AMQP"
+            }
+          }
+        },
+        "opensearch": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable OpenSearch service"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 9200,
+              "description": "Port for OpenSearch API"
+            }
+          }
+        }
+      }
+    },
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "/var/run/docker.sock:/var/run/docker.sock",
+        "./monitoring-data:/var/lib/grafana",
+        "./prometheus-data:/var/lib/prometheus",
+        "./loki-data:/tmp/loki"
+      ],
+      "description": "Volume mounts in format [host_path:container_path]"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {
+        "GF_SECURITY_ADMIN_PASSWORD": "admin",
+        "PROMETHEUS_CONFIG_FILE": "/etc/prometheus/prometheus.yml"
+      },
+      "description": "Environment variables for the container"
+    },
+    "retention": {
+      "type": "object",
+      "properties": {
+        "logs": {
+          "type": "string",
+          "default": "30d",
+          "description": "Log retention period"
+        },
+        "metrics": {
+          "type": "string",
+          "default": "15d",
+          "description": "Metrics retention period"
+        },
+        "traces": {
+          "type": "string",
+          "default": "7d",
+          "description": "Traces retention period"
+        }
+      }
+    }
+  },
+  "required": ["container", "services"]
+}

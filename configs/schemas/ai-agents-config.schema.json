@@ -1,0 +1,343 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "AI Agents Container Configuration",
+  "description": "Configuration schema for the AI agents container",
+  "properties": {
+    "container": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "ai-agents-container",
+          "description": "Name of the container"
+        },
+        "image": {
+          "type": "string",
+          "default": "ai-agents:latest",
+          "description": "Container image name"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d+:\\d+$"
+          },
+          "default": ["8000:8000", "8501:8501", "7860:7860"],
+          "description": "Port mappings in format [host:container]"
+        },
+        "resources": {
+          "type": "object",
+          "properties": {
+            "memory": {
+              "type": "string",
+              "pattern": "^\\d+[MG]$",
+              "default": "4G",
+              "description": "Memory limit (e.g., 2G, 512M, 4G)"
+            },
+            "cpu": {
+              "type": "string",
+              "default": "1.0",
+              "description": "CPU limit (e.g., 0.5, 2.0)"
+            },
+            "gpu": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Enable GPU support"
+                },
+                "device": {
+                  "type": "string",
+                  "default": "all",
+                  "description": "GPU device to use (e.g., all, 0, 1)"
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": ["name", "image"]
+    },
+    "ai_frameworks": {
+      "type": "object",
+      "properties": {
+        "crawl4ai": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Crawl4ai framework"
+            },
+            "config": {
+              "type": "object",
+              "properties": {
+                "max_concurrent": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 5,
+                  "description": "Maximum concurrent crawlers"
+                }
+              }
+            }
+          }
+        },
+        "crewai": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable CrewAI framework"
+            },
+            "config": {
+              "type": "object",
+              "properties": {
+                "max_iterations": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000,
+                  "default": 15,
+                  "description": "Maximum iterations per task"
+                }
+              }
+            }
+          }
+        },
+        "autogen": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable AutoGen framework"
+            }
+          }
+        },
+        "langgraph": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable LangGraph framework"
+            }
+          }
+        },
+        "llamaindex": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable LlamaIndex framework"
+            }
+          }
+        }
+      }
+    },
+    "model_providers": {
+      "type": "object",
+      "properties": {
+        "openai": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable OpenAI provider"
+            },
+            "api_key": {
+              "type": "string",
+              "description": "OpenAI API key"
+            },
+            "base_url": {
+              "type": "string",
+              "format": "uri",
+              "default": "https://api.openai.com/v1",
+              "description": "OpenAI API base URL"
+            }
+          }
+        },
+        "anthropic": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable Anthropic provider"
+            },
+            "api_key": {
+              "type": "string",
+              "description": "Anthropic API key"
+            }
+          }
+        },
+        "ollama": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Ollama provider"
+            },
+            "host": {
+              "type": "string",
+              "default": "http://host.docker.internal:11434",
+              "description": "Ollama host URL"
+            }
+          }
+        },
+        "localai": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable LocalAI provider"
+            },
+            "host": {
+              "type": "string",
+              "default": "http://host.docker.internal:8082",
+              "description": "LocalAI host URL"
+            }
+          }
+        }
+      }
+    },
+    "vector_databases": {
+      "type": "object",
+      "properties": {
+        "chromadb": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable ChromaDB"
+            },
+            "host": {
+              "type": "string",
+              "default": "http://localhost:8000",
+              "description": "ChromaDB host URL"
+            },
+            "collection": {
+              "type": "string",
+              "default": "ai_agents",
+              "description": "Default collection name"
+            }
+          }
+        },
+        "weaviate": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable Weaviate"
+            },
+            "host": {
+              "type": "string",
+              "format": "uri",
+              "description": "Weaviate host URL"
+            },
+            "api_key": {
+              "type": "string",
+              "description": "Weaviate API key"
+            }
+          }
+        },
+        "qdrant": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable Qdrant"
+            },
+            "host": {
+              "type": "string",
+              "format": "uri",
+              "description": "Qdrant host URL"
+            },
+            "api_key": {
+              "type": "string",
+              "description": "Qdrant API key"
+            }
+          }
+        }
+      }
+    },
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "./ai-workspace:/home/aiagent/ai-workspace",
+        "./models:/home/aiagent/models",
+        "./data:/home/aiagent/data"
+      ],
+      "description": "Volume mounts in format [host_path:container_path]"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {
+        "PYTHONPATH": "/home/aiagent/ai-tools",
+        "OPENAI_API_KEY": "",
+        "ANTHROPIC_API_KEY": ""
+      },
+      "description": "Environment variables for the container"
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "web_interfaces": {
+          "type": "object",
+          "properties": {
+            "streamlit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 8501,
+              "description": "Port for Streamlit dashboards"
+            },
+            "gradio": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 7860,
+              "description": "Port for Gradio interfaces"
+            }
+          }
+        },
+        "processing": {
+          "type": "object",
+          "properties": {
+            "max_concurrent_tasks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "description": "Maximum concurrent AI tasks"
+            },
+            "timeout_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600,
+              "default": 300,
+              "description": "Timeout for AI operations in seconds"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["container", "ai_frameworks"]
+}

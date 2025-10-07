@@ -1,0 +1,103 @@
+# Dashboard Tools Container Configuration Template
+# Use this template to configure your dashboard tools container
+
+container:
+  name: "dashboard-tools-container"
+  image: "dashboard-tools:latest"
+  ports:
+    - "8501:8501"  # Streamlit
+    - "8050:8050"  # Dash
+    - "5000:5000"   # Flask
+    - "7860:7860"   # Gradio
+  resources:
+    memory: "2G"
+    cpu: "1.0"
+
+dashboard_frameworks:
+  streamlit:
+    enabled: true
+    port: 8501
+    config:
+      server_port: 8501
+      server_headless: true
+      server_enable_cors: false
+  
+  dash:
+    enabled: true
+    port: 8050
+  
+  flask:
+    enabled: true
+    port: 5000
+  
+  gradio:
+    enabled: true
+    port: 7860
+  
+  apache_superset:
+    enabled: false
+    port: 8088
+
+visualization_libraries:
+  plotly:
+    enabled: true
+  matplotlib:
+    enabled: true
+  seaborn:
+    enabled: true
+  bokeh:
+    enabled: true
+  geospatial:
+    folium:
+      enabled: true
+    geopandas:
+      enabled: true
+
+data_sources:
+  databases:
+    postgresql:
+      enabled: true
+      host: "100.90.23.59"
+      port: 5432
+      user: "postgres"
+      # password: "your_password_here"
+    
+    mysql:
+      enabled: false
+      host: "localhost"
+      port: 3306
+  
+  file_formats:
+    - "csv"
+    - "json"
+    - "excel"
+
+volumes:
+  - "./dashboards:/home/dashboard/dashboards"
+  - "./dashboard-data:/home/dashboard/data-sources"
+  - "./templates:/home/dashboard/templates"
+
+environment:
+  STREAMLIT_SERVER_ENABLE_CORS: "false"
+  STREAMLIT_SERVER_HEADLESS: "true"
+  DASHBOARD_THEME: "dark"
+
+features:
+  development:
+    enable_hot_reload: true
+    default_template: "streamlit"
+  
+  performance:
+    enable_caching: true
+    cache_ttl_seconds: 300
+    max_data_rows: 1000000
+  
+  security:
+    enable_auth: false
+    auth_provider: "none"
+
+# To use this configuration:
+# 1. Save as dashboard-tools-config.yaml
+# 2. Customize database settings
+# 3. Add authentication if needed for production
+# 4. Use with your container management system

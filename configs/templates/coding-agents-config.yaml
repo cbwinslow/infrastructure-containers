@@ -1,0 +1,106 @@
+# Coding Agents Container Configuration Template
+# Use this template to configure your coding agents container
+
+container:
+  name: "coding-agents-container"
+  image: "coding-agents:latest"
+  ports:
+    - "8082:8080"  # code-server
+  resources:
+    memory: "2G"
+    cpu: "0.5"
+
+development_tools:
+  code_server:
+    enabled: true
+    port: 8080  # Container port (exposed as 8082 on host)
+    config:
+      auth: "none"
+      # Set password if auth is "password"
+      # password: "your_password_here"
+      workspace: "/home/coder/projects"
+  
+  terminal_agents:
+    cline:
+      enabled: true
+    aider:
+      enabled: true
+    tabby:
+      enabled: true
+    gpt_engineer:
+      enabled: true
+  
+  editor_extensions:
+    continue:
+      enabled: true
+    codeium:
+      enabled: true
+    github_copilot:
+      enabled: true
+
+ai_providers:
+  openai:
+    enabled: true
+    # api_key: "your_openai_api_key_here"
+    base_url: "https://api.openai.com/v1"
+    default_model: "gpt-3.5-turbo"
+  
+  anthropic:
+    enabled: false
+    # api_key: "your_anthropic_api_key_here"
+    default_model: "claude-3-haiku-20240307"
+  
+  ollama:
+    enabled: true
+    host: "http://host.docker.internal:11434"
+    default_model: "llama2"
+  
+  localai:
+    enabled: false
+    host: "http://host.docker.internal:8082"
+
+programming_languages:
+  python:
+    enabled: true
+    version: "3.11"
+  
+  javascript:
+    enabled: true
+    node_version: "18"
+  
+  go:
+    enabled: true
+    version: "1.21"
+  
+  other_languages:
+    - "typescript"
+
+volumes:
+  - "./coding-projects:/home/coder/projects"
+  - "/var/run/docker.sock:/var/run/docker.sock"  # For Docker integration
+
+environment:
+  # OPENAI_API_KEY: "your_openai_api_key_here"
+  # ANTHROPIC_API_KEY: "your_anthropic_api_key_here"
+  OLLAMA_HOST: "http://host.docker.internal:11434"
+
+features:
+  security:
+    enable_git_safe_directories: true
+  
+  performance:
+    enable_language_server_caching: true
+    max_file_size: "100MB"
+  
+  integration:
+    github_integration:
+      enabled: true
+      # token: "your_github_token_here"
+    docker_integration:
+      enabled: true
+
+# To use this configuration:
+# 1. Save as coding-agents-config.yaml
+# 2. Add your AI provider API keys
+# 3. Customize language settings as needed
+# 4. Use with your container management system

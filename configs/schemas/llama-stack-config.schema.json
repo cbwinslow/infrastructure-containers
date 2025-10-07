@@ -1,0 +1,363 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Llama Stack Container Configuration",
+  "description": "Configuration schema for the Llama Stack containers",
+  "properties": {
+    "container": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "llama-stack-container",
+          "description": "Name of the container"
+        },
+        "image": {
+          "type": "string",
+          "default": "llama-stack:latest",
+          "description": "Container image name"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d+:\\d+$"
+          },
+          "default": ["5000:5000"],
+          "description": "Port mappings in format [host:container]"
+        },
+        "resources": {
+          "type": "object",
+          "properties": {
+            "memory": {
+              "type": "string",
+              "pattern": "^\\d+[MG]$",
+              "default": "8G",
+              "description": "Memory limit (e.g., 2G, 512M, 8G)"
+            },
+            "cpu": {
+              "type": "string",
+              "default": "2.0",
+              "description": "CPU limit (e.g., 0.5, 2.0)"
+            },
+            "gpu": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Enable GPU support"
+                },
+                "device": {
+                  "type": "string",
+                  "default": "all",
+                  "description": "GPU device to use (e.g., all, 0, 1)"
+                },
+                "memory_limit": {
+                  "type": "string",
+                  "pattern": "^\\d+[MG]$",
+                  "default": "4G",
+                  "description": "GPU memory limit"
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": ["name", "image"]
+    },
+    "llama_stack_server": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Llama Stack server"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "default": 5000,
+          "description": "Port for Llama Stack API"
+        },
+        "host": {
+          "type": "string",
+          "default": "0.0.0.0",
+          "description": "Host to bind to"
+        },
+        "template": {
+          "type": "string",
+          "enum": ["meta-reference", "meta-reference-gpu", "ollama", "vllm", "tgi"],
+          "default": "meta-reference",
+          "description": "Llama Stack template to use"
+        },
+        "distribution": {
+          "type": "string",
+          "default": "meta-reference",
+          "description": "Llama Stack distribution"
+        },
+        "model": {
+          "type": "string",
+          "default": "meta-llama/Llama-3.2-3B-Instruct",
+          "description": "Default model to serve"
+        }
+      }
+    },
+    "api_endpoints": {
+      "type": "object",
+      "properties": {
+        "inference": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Inference API"
+            }
+          }
+        },
+        "rag": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable RAG API"
+            }
+          }
+        },
+        "agents": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Agents API"
+            }
+          }
+        },
+        "tools": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Tools API"
+            }
+          }
+        },
+        "safety": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Safety API"
+            }
+          }
+        },
+        "evals": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Evals API"
+            }
+          }
+        },
+        "telemetry": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Telemetry API"
+            }
+          }
+        }
+      }
+    },
+    "model_management": {
+      "type": "object",
+      "properties": {
+        "download": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": ["huggingface", "meta", "local"],
+              "default": "huggingface",
+              "description": "Model download provider"
+            },
+            "huggingface_token": {
+              "type": "string",
+              "description": "HuggingFace API token"
+            },
+            "meta_url": {
+              "type": "string",
+              "format": "uri",
+              "description": "Meta model repository URL"
+            }
+          }
+        },
+        "quantization": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable model quantization"
+            },
+            "methods": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["gptq", "awq", "bnb", "gguf"]
+              },
+              "default": ["gptq"],
+              "description": "Available quantization methods"
+            }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "properties": {
+            "cache_dir": {
+              "type": "string",
+              "default": "/home/llama/models/cache",
+              "description": "Model cache directory"
+            },
+            "download_dir": {
+              "type": "string",
+              "default": "/home/llama/models/downloaded",
+              "description": "Model download directory"
+            },
+            "quantized_dir": {
+              "type": "string",
+              "default": "/home/llama/models/quantized",
+              "description": "Quantized model directory"
+            }
+          }
+        }
+      }
+    },
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "./llama-models:/home/llama/models",
+        "./llama-data:/home/llama/data",
+        "./llama-configs:/home/llama/.llama-stack"
+      ],
+      "description": "Volume mounts in format [host_path:container_path]"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {
+        "LLAMA_STACK_DISTRIBUTION": "meta-reference",
+        "HF_HOME": "/home/llama/huggingface",
+        "TRANSFORMERS_CACHE": "/home/llama/models/transformers-cache",
+        "HF_HUB_CACHE": "/home/llama/models/cache"
+      },
+      "description": "Environment variables for the container"
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "client_sdk": {
+          "type": "object",
+          "properties": {
+            "python": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable Python SDK"
+                }
+              }
+            },
+            "typescript": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Enable TypeScript SDK"
+                }
+              }
+            },
+            "swift": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Enable Swift SDK"
+                }
+              }
+            },
+            "kotlin": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Enable Kotlin SDK"
+                }
+              }
+            }
+          }
+        },
+        "development": {
+          "type": "object",
+          "properties": {
+            "enable_debug": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable debug mode"
+            },
+            "log_level": {
+              "type": "string",
+              "enum": ["DEBUG", "INFO", "WARNING", "ERROR"],
+              "default": "INFO",
+              "description": "Logging level"
+            }
+          }
+        },
+        "performance": {
+          "type": "object",
+          "properties": {
+            "enable_caching": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable result caching"
+            },
+            "max_concurrent_requests": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 100,
+              "description": "Maximum concurrent API requests"
+            },
+            "request_timeout_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600,
+              "default": 60,
+              "description": "Request timeout in seconds"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["container", "llama_stack_server", "api_endpoints", "model_management"]
+}

@@ -1,0 +1,86 @@
+# Automation Container Configuration Template
+# Use this template to configure your automation container
+
+container:
+  name: "automation-container"
+  image: "automation:latest"
+  ports:
+    - "5678:5678"  # n8n
+    - "3001:3000"  # Flowise (host port 3001, container port 3000)
+    - "2003:2003"  # Graphite Carbon line receiver
+    - "2004:2004"  # Graphite Carbon pickle receiver
+  resources:
+    memory: "1G"
+    cpu: "0.5"
+
+services:
+  n8n:
+    enabled: true
+    port: 5678
+    auth:
+      enabled: true
+      user: "admin"
+      password: "admin"  # Change this in production!
+    database:
+      type: "postgres"
+      host: "100.90.23.59"
+      port: 5432
+      name: "n8n"
+      user: "n8n"
+      password: "n8n123"
+    webhook:
+      port: 5678
+      path: "/webhook"
+  
+  flowise:
+    enabled: true
+    port: 3000  # Container port
+    auth:
+      enabled: true
+      user: "admin"
+      password: "admin"  # Change this in production!
+  
+  graphite:
+    enabled: true
+    carbon:
+      line_port: 2003
+      pickle_port: 2004
+      cache_query_port: 7002
+    web_port: 8080
+  
+  dify:
+    enabled: true
+    port: 5001
+
+volumes:
+  - "./workflows:/home/automator/workflows"
+  - "./automations:/home/automator/automations"
+  - "./n8n-data:/home/automator/.n8n"
+
+environment:
+  N8N_BASIC_AUTH_ACTIVE: "true"
+  N8N_BASIC_AUTH_USER: "admin"
+  N8N_BASIC_AUTH_PASSWORD: "admin"  # Change this in production!
+  FLOWISE_USERNAME: "admin"
+  FLOWISE_PASSWORD: "admin"  # Change this in production!
+
+features:
+  workflow_automation:
+    triggers:
+      - "webhook"
+      - "schedule"
+      - "api"
+    connectors:
+      - "http"
+      - "database"
+      - "email"
+  
+  ai_integration:
+    providers:
+      - "openai"
+      - "ollama"
+
+# To use this configuration:
+# 1. Save as automation-config.yaml
+# 2. Customize passwords and database settings
+# 3. Use with your container management system

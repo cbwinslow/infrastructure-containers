@@ -1,0 +1,95 @@
+# AI Agents Container Configuration Template
+# Use this template to configure your AI agents container
+
+container:
+  name: "ai-agents-container"
+  image: "ai-agents:latest"
+  ports:
+    - "8000:8000"  # Streamlit dashboards
+    - "8501:8501"  # Streamlit default
+    - "7860:7860"  # Gradio
+  resources:
+    memory: "4G"
+    cpu: "1.0"
+    gpu:
+      enabled: false
+      device: "all"
+
+ai_frameworks:
+  crawl4ai:
+    enabled: true
+    config:
+      max_concurrent: 5
+  
+  crewai:
+    enabled: true
+    config:
+      max_iterations: 15
+  
+  autogen:
+    enabled: true
+  
+  langgraph:
+    enabled: true
+  
+  llamaindex:
+    enabled: true
+
+model_providers:
+  openai:
+    enabled: true
+    # api_key: "your_openai_api_key_here"
+    base_url: "https://api.openai.com/v1"
+  
+  anthropic:
+    enabled: false
+    # api_key: "your_anthropic_api_key_here"
+  
+  ollama:
+    enabled: true
+    host: "http://host.docker.internal:11434"
+  
+  localai:
+    enabled: false
+    host: "http://host.docker.internal:8082"
+
+vector_databases:
+  chromadb:
+    enabled: true
+    host: "http://localhost:8000"
+    collection: "ai_agents"
+  
+  weaviate:
+    enabled: false
+    # host: "http://localhost:8080"
+    # api_key: "your_weaviate_api_key_here"
+  
+  qdrant:
+    enabled: false
+    # host: "http://localhost:6333"
+    # api_key: "your_qdrant_api_key_here"
+
+volumes:
+  - "./ai-workspace:/home/aiagent/ai-workspace"
+  - "./models:/home/aiagent/models"
+  - "./data:/home/aiagent/data"
+
+environment:
+  PYTHONPATH: "/home/aiagent/ai-tools"
+  # OPENAI_API_KEY: "your_openai_api_key_here"
+  # ANTHROPIC_API_KEY: "your_anthropic_api_key_here"
+
+features:
+  web_interfaces:
+    streamlit: 8501
+    gradio: 7860
+  
+  processing:
+    max_concurrent_tasks: 10
+    timeout_seconds: 300
+
+# To use this configuration:
+# 1. Save as ai-agents-config.yaml
+# 2. Add your API keys where needed
+# 3. Customize resource allocation for GPU if needed
+# 4. Use with your container management system

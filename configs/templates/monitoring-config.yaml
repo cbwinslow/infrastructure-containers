@@ -1,0 +1,81 @@
+# Monitoring Container Configuration Template
+# Use this template to configure your monitoring container
+
+container:
+  name: "monitoring-container"
+  image: "monitoring:latest"
+  ports:
+    - "3000:3000"  # Grafana
+    - "9090:9090"  # Prometheus
+    - "3100:3100"  # Loki
+    - "15672:15672"  # RabbitMQ management
+  resources:
+    memory: "2G"
+    cpu: "0.5"
+
+services:
+  grafana:
+    enabled: true
+    port: 3000
+    admin:
+      user: "admin"
+      password: "admin"  # Change this in production!
+    database:
+      type: "postgres"
+      host: "100.90.23.59"
+      port: 5432
+      name: "grafana"
+      user: "grafana"
+      password: "grafana123"
+  
+  prometheus:
+    enabled: true
+    port: 9090
+    config_file: "/etc/prometheus/prometheus.yml"
+    storage:
+      retention: "15d"
+      remote_write:
+        - "postgresql://postgres:password@100.90.23.59:5432/prometheus_data?sslmode=disable"
+  
+  loki:
+    enabled: true
+    port: 3100
+    config_file: "/etc/loki/loki-config.yaml"
+  
+  promtail:
+    enabled: true
+    port: 9080
+    config_file: "/etc/promtail/promtail-config.yaml"
+  
+  netdata:
+    enabled: true
+    port: 19999
+  
+  rabbitmq:
+    enabled: true
+    management_port: 15672
+    amqp_port: 5672
+  
+  opensearch:
+    enabled: false
+    port: 9200
+
+volumes:
+  - "/var/run/docker.sock:/var/run/docker.sock"
+  - "./monitoring-data:/var/lib/grafana"
+  - "./prometheus-data:/var/lib/prometheus"
+  - "./loki-data:/tmp/loki"
+
+environment:
+  GF_SECURITY_ADMIN_PASSWORD: "admin"  # Change this in production!
+  PROMETHEUS_CONFIG_FILE: "/etc/prometheus/prometheus.yml"
+
+retention:
+  logs: "30d"
+  metrics: "15d"
+  traces: "7d"
+
+# To use this configuration:
+# 1. Save as monitoring-config.yaml
+# 2. Customize passwords and database settings
+# 3. Use with your container management system

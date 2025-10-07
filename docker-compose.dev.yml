@@ -1,0 +1,123 @@
+version: '3.8'
+
+# Development override for infrastructure containers
+# Use with: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  # Development tools with hot reloading
+  dev-tools:
+    volumes:
+      - ./projects:/home/developer/projects
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./dev-tools:/app:ro  # Mount source for development
+    environment:
+      - HOME=/home/developer
+      - DEBUG=true
+      - PYTHONPATH=/app:$PYTHONPATH
+    command: ["bash", "-c", "echo 'Development mode - source mounted'; exec bash"]
+
+  # Monitoring with development configs
+  monitoring:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./monitoring-data:/var/lib/grafana
+      - ./prometheus-data:/var/lib/prometheus
+      - ./loki-data:/tmp/loki
+      - ./monitoring/configs:/etc/prometheus:ro
+      - ./monitoring/dashboards:/var/lib/grafana/dashboards:ro
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - PROMETHEUS_CONFIG_FILE=/etc/prometheus/prometheus.yml
+      - DEBUG=true
+    command: ["bash", "-c", "echo 'Development monitoring - configs mounted'; exec bash"]
+
+  # Automation with development configs
+  automation:
+    volumes:
+      - ./workflows:/home/automator/workflows
+      - ./automations:/home/automator/automations
+      - ./automation/n8n:/home/automator/.n8n:ro
+      - ./automation/flowise:/app/flowise:ro
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=admin
+      - FLOWISE_USERNAME=admin
+      - FLOWISE_PASSWORD=admin
+      - N8N_LOG_LEVEL=debug
+    command: ["bash", "-c", "echo 'Development automation - configs mounted'; exec bash"]
+
+  # AI Agents with development configs
+  ai-agents:
+    volumes:
+      - ./ai-workspace:/home/aiagent/ai-workspace
+      - ./models:/home/aiagent/models
+      - ./data:/home/aiagent/data
+      - ./ai-agents:/app:ro
+    environment:
+      - PYTHONPATH=/home/aiagent/ai-tools:/app
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+    command: ["bash", "-c", "echo 'Development AI agents - source mounted'; exec python3 -m http.server 8000 & exec bash"]
+
+  # Dashboard tools with hot reload
+  dashboard-tools:
+    volumes:
+      - ./dashboards:/home/dashboard/dashboards
+      - ./dashboard-data:/home/dashboard/data-sources
+      - ./dashboard-tools:/app:ro
+    environment:
+      - STREAMLIT_SERVER_ENABLE_CORS=true
+      - STREAMLIT_SERVER_HEADLESS=false
+      - DEBUG=true
+    command: ["bash", "-c", "echo 'Development dashboard tools - hot reload enabled'; exec bash"]
+
+  # Llama Stack development
+  llama-stack:
+    volumes:
+      - ./llama-models:/home/llama/models
+      - ./llama-data:/home/llama/data
+      - ./llama-stack:/app:ro
+    environment:
+      - LLAMA_STACK_TEMPLATE=meta-reference
+      - INFERENCE_MODEL=meta-llama/Llama-3.2-3B-Instruct
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+    command: ["bash", "-c", "echo 'Development Llama Stack - source mounted'; exec bash"]
+
+  # Development-specific services
+  tests-runner:
+    build:
+      context: .
+      dockerfile: dev-tools/Dockerfile
+    container_name: tests-runner
+    volumes:
+      - ./tests:/tests
+      - ./dev-tools:/app:ro
+    working_dir: /tests
+    command: ["bash", "-c", "echo 'Test runner ready'; exec bash"]
+    depends_on:
+      - dev-tools
+
+  # Development database for testing (optional)
+  dev-db:
+    image: postgres:15-alpine
+    container_name: dev-infrastructure-db
+    environment:
+      POSTGRES_DB: infrastructure_dev
+      POSTGRES_USER: dev_user
+      POSTGRES_PASSWORD: dev_password
+    volumes:
+      - dev_db_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"  # Different port to avoid conflicts
+    networks:
+      - infra-net
+
+networks:
+  infra-net:
+    name: infra-net  # Use the same network as main compose
+
+volumes:
+  dev_db_data:

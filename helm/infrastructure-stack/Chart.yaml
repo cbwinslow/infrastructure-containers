@@ -1,0 +1,20 @@
+apiVersion: v2
+name: infrastructure-stack
+description: A Helm chart for deploying infrastructure containers including dev tools, monitoring, automation, AI agents, and more
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+home: https://github.com/cbwinslow/infrastructure-containers
+sources:
+  - https://github.com/cbwinslow/infrastructure-containers
+maintainers:
+  - name: cbwinslow
+    email: blaine.winslow@gmail.com
+icon: https://raw.githubusercontent.com/docker/hub-content/master/github.png
+keywords:
+  - infrastructure
+  - development
+  - monitoring
+  - automation
+  - ai
+  - containers

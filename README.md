@@ -66,6 +66,46 @@ docker build -t automation ./automation
 - **Metrics**: Graphite with Carbon storage (ports 2003/2004)
 - **AI Platform**: Dify for AI application development
 
+### 🤖 AI Agents Container
+```bash
+docker build -t ai-agents ./ai-agents
+```
+- **Web Scraping**: Crawl4ai for modern data extraction
+- **Multi-Agent**: CrewAI for team-based AI workflows
+- **Conversational**: AutoGen for conversational agents
+- **Framework**: LangGraph for stateful agent workflows
+- **Data**: LlamaIndex for custom data applications
+
+### 🐳 Docker Tools Container
+```bash
+docker build -t docker-tools ./docker-tools
+```
+- **Core Tools**: Docker CLI, Compose, Buildx
+- **Security**: Trivy, Hadolint, DockerSlim
+- **Analysis**: Dive, Crane, Skopeo
+- **Kubernetes**: kubectl, Helm, Kind
+- **Optimization**: Container optimization and scanning
+
+### 💻 Coding Agents Container
+```bash
+docker build -t coding-agents ./coding-agents
+```
+- **IDE**: code-server with AI extensions
+- **Terminal**: Cline, Aider for CLI coding
+- **AI Assistants**: Continue, Tabby, Codeium
+- **Frameworks**: GPT Engineer, Cursor integration
+- **Tools**: Terminal enhancement utilities
+
+### 📊 Dashboard Tools Container
+```bash
+docker build -t dashboard-tools ./dashboard-tools
+```
+- **Frameworks**: Streamlit, Dash, Flask, Gradio
+- **Visualization**: Plotly, Bokeh, Matplotlib
+- **Templates**: Pre-built dashboard examples
+- **Deployment**: Production-ready configurations
+- **Integration**: Multi-data source support
+
 ## 🚀 Quick Start
 
 ### Prerequisites
@@ -314,6 +354,21 @@ docker pull cbwinslow/automation:latest
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🚀 Repository Setup
+
+### GitHub Setup
+To set up your own GitHub repository, follow our [GitHub Setup Guide](GITHUB_SETUP.md) or run the automated setup script:
+
+```bash
+./setup_github.sh
+```
+
+### GitLab Setup
+For GitLab users, check our [GitLab Setup Guide](GITLAB_SETUP.md) for detailed instructions.
+
+### Docker Hub Publishing
+To publish the containers to Docker Hub, follow our [Docker Hub Guide](DOCKER_HUB.md).
 
 ## 🙏 Acknowledgments
 

@@ -1,0 +1,176 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Dev Tools Container Configuration",
+  "description": "Configuration schema for the development tools container",
+  "properties": {
+    "container": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "dev-tools-container",
+          "description": "Name of the container"
+        },
+        "image": {
+          "type": "string",
+          "default": "dev-tools:latest",
+          "description": "Container image name"
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d+:\\d+$"
+          },
+          "default": ["8080:8080", "11434:11434"],
+          "description": "Port mappings in format [host:container]"
+        }
+      },
+      "required": ["name", "image"]
+    },
+    "services": {
+      "type": "object",
+      "properties": {
+        "code_server": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable code-server"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 8080,
+              "description": "Port for code-server"
+            },
+            "config": {
+              "type": "object",
+              "properties": {
+                "auth": {
+                  "type": "string",
+                  "enum": ["password", "none"],
+                  "default": "none",
+                  "description": "Authentication method"
+                },
+                "password": {
+                  "type": "string",
+                  "description": "Password if auth is enabled"
+                }
+              }
+            }
+          }
+        },
+        "ollama": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "Enable Ollama service"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 11434,
+              "description": "Port for Ollama API"
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "List of models to pre-download"
+            }
+          }
+        },
+        "localai": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable LocalAI service"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 8082,
+              "description": "Port for LocalAI API"
+            }
+          }
+        }
+      }
+    },
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "./projects:/home/developer/projects",
+        "/var/run/docker.sock:/var/run/docker.sock"
+      ],
+      "description": "Volume mounts in format [host_path:container_path]"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {
+        "HOME": "/home/developer",
+        "PATH": "/home/developer/.local/bin:$PATH"
+      },
+      "description": "Environment variables for the container"
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "development": {
+          "type": "object",
+          "properties": {
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["python", "nodejs", "go", "java", "rust", "typescript"]
+              },
+              "default": ["python", "nodejs", "go"],
+              "description": "Supported programming languages"
+            },
+            "tools": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["git", "docker", "kubectl", "helm", "terraform", "ansible"]
+              },
+              "default": ["git", "docker"],
+              "description": "Available development tools"
+            }
+          }
+        },
+        "ai_tools": {
+          "type": "object",
+          "properties": {
+            "frameworks": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["ollama", "localai", "huggingface", "openai", "anthropic"]
+              },
+              "default": ["ollama", "localai"],
+              "description": "Available AI frameworks"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["container"]
+}
